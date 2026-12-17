@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Grandma’s Last Garden · حديقة جدتي الأخيرة
 
 An inherited garden, a biscuit tin of savings, and Grandma Hazel’s letters among the seeds. Restore the garden and help the village, alone or with a friend.
@@ -56,3 +57,6 @@ The default suite covers the fork's content/languages/story/music, farming, upgr
 ## Credits
 
 Adapted from Krasimir Kralev’s Harvest/Harness Hollow. The original MIT license is retained in `LICENSE`; original documentation is in `docs/upstream-readme.md`. Asset and music credits remain beside their files. The new intro painting was generated for this project; the new score uses synthesized instruments and no sampled recording.
+=======
+# Grandma-s-Farm
+>>>>>>> e1f21ad9217c9486fb75becce92448569fb079f4
