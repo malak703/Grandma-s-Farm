@@ -1,0 +1,21 @@
+[Unit]
+Description=Grandma's Last Garden
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=%h/grandmas-last-garden
+ExecStart=/usr/bin/node %h/grandmas-last-garden/server/garden-start.js
+Environment=PORT=3310
+Environment=HH_DATA_DIR=%h/grandmas-last-garden/data
+Environment=NODE_ENV=production
+Restart=on-failure
+RestartSec=2
+RestartPreventExitStatus=78
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

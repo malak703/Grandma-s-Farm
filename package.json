@@ -1,0 +1,30 @@
+{
+  "name": "grandmas-last-garden",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Restore an inherited garden, discover Grandma\u2019s letters, and bring a village together. English and Arabic.",
+  "license": "MIT",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/garden-start.js",
+    "dev": "node --watch server/garden-start.js",
+    "test": "node --test --test-concurrency=4 test/garden.test.js test/rules.farming.test.js test/rules.w4.test.js test/rules.calendar.test.js test/persist.test.js test/server.http.test.js",
+    "test:e2e": "node tools/e2e-coop.mjs",
+    "shot": "node tools/shot.mjs",
+    "test:upstream": "node --test --test-concurrency=4 \"test/**/*.test.js\"",
+    "test:browser": "node tools/check-garden.mjs"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "three": "^0.186.1",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "axe-core": "4.11.1",
+    "puppeteer-core": "^25.12.0"
+  }
+}

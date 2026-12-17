@@ -1,0 +1,96 @@
+/* Grandma’s Last Garden: linen, olive leaves and terracotta. */
+:root {
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-ui: 'Segoe UI', Tahoma, sans-serif;
+  --wood-50:#eadac0; --wood-100:#d9c5a5; --wood-300:#b99575;
+  --wood-500:#926e51; --wood-700:#6b4f3c; --wood-900:#433a2e;
+  --paper-50:#fffdf6; --paper-100:#f5efdf; --paper-200:#e9dec7;
+  --paper-300:#d9c8a8; --paper-edge:#bca98a;
+  --ink-900:#303b2d; --ink-700:#49523e; --ink-500:#62634e;
+  --go-300:#b3c292; --go-500:#718452; --go-700:#53633f; --go-900:#38472d;
+  --sky-300:#c0d1c4; --sky-500:#91ab98; --sky-700:#546f60; --sky-900:#354c3d;
+  --sun-300:#edcf96; --sun-500:#d2a15c; --sun-700:#ae783b; --sun-900:#805029;
+  --xp:#8d9c6e; --xp-shade:#53633f; --xp-track:#35432f;
+  --r-m:10px; --r-l:18px; --drop:0 12px 36px #28302030; --drop-soft:0 3px 14px #28302020;
+}
+.wood,.panel,.paper { background-image:none; }
+.panel { border-radius:18px; }
+.outlined,.farm-name { text-shadow:none; }
+.farm-name.outlined,.dock-btn .lbl.outlined { text-shadow:none; color:#303b2d; font-family:var(--font-ui); }
+#hud-xp-bar.xp { background:#d4dcc5; background-image:none; box-shadow:none; }
+#hud-xp-bar .fill { background:#9aaf79; background-image:none; }
+.farm-name { color:var(--ink-900); font-size:1rem; max-width:260px; }
+.btn { border-radius:10px; }
+.players .who,.players .title { font-family:var(--font-ui); }
+.boot-title { margin-block:10px 20px; }
+.garden-wordmark { display:block; color:#fff9e8; font:500 clamp(2.2rem,5vw,4.3rem)/1.06 Georgia,serif; text-shadow:0 3px 18px #23321c; }
+.garden-wordmark small { display:block; font:600 .7rem/2.5 var(--font-ui); letter-spacing:.3em; text-transform:uppercase; }
+.garden-letter-button { position:fixed; z-index:120; inset-inline-start:20px; bottom:150px; padding:12px 18px; border:1px solid #c6b99c; border-radius:12px; background:#fffaf0; color:#38472d; box-shadow:var(--drop-soft); font:600 .9rem var(--font-ui); }
+.garden-story { width:min(840px,calc(100vw - 28px)); max-height:88dvh; border:1px solid #b8a784; border-radius:20px; padding:0; background:#f8f1e2; color:#303b2d; box-shadow:0 30px 100px #15200e66; }
+.garden-story::backdrop { background:#24302099; backdrop-filter:blur(5px); }
+.garden-story-head { padding:24px 28px 16px; border-bottom:1px solid #d8ccb3; display:flex; align-items:start; justify-content:space-between; gap:20px; }
+.garden-story h2 { font:500 2rem/1.2 var(--font-display); margin:5px 0; }
+.garden-eyebrow { color:#885f42; font:600 .72rem var(--font-ui); letter-spacing:.14em; text-transform:uppercase; }
+.garden-story-close { background:transparent; border:1px solid #b8a784; border-radius:50%; width:38px; height:38px; flex-shrink:0; }
+.garden-story-body { display:grid; grid-template-columns:210px 1fr; }
+.garden-chapters { padding:20px; border-inline-end:1px solid #d8ccb3; display:flex; flex-direction:column; gap:10px; }
+.garden-chapters button { background:transparent; text-align:start; padding:12px; border:1px solid transparent; border-radius:10px; line-height:1.5; }
+.garden-chapters button[aria-pressed=true] { background:#e5e9d6; border-color:#b8c39b; }
+.garden-chapters button:disabled { opacity:.55; cursor:default; }
+.garden-letter { padding:28px 36px; font:1.1rem/1.9 Georgia,serif; }
+.garden-letter h3 { font:500 1.6rem/1.3 var(--font-display); margin-top:0; }
+.garden-letter p { margin-block:0 18px; }
+.garden-letter-goal { background:#e5e9d6; border-inline-start:3px solid #718452; padding:12px 15px; font:500 .9rem/1.6 var(--font-ui); }
+#boot.modal-layer,#slot-picker.modal-layer { background:linear-gradient(90deg,#1c2e29a8,transparent 80%),url('../assets/art/grandmas-garden-intro.png') center/cover no-repeat,#53634b; }
+#boot .smoke,#slot-picker .smoke { display:none; }
+#boot .boot-card { align-self:center; margin:0; width:min(600px,90vw); }
+#slot-picker .slot-card { background:none; box-shadow:none; border:0; width:min(600px,94vw); margin-inline-end:auto; margin-inline-start:5vw; }
+#slot-picker .slot-title { width:100%; margin:0 0 24px; }
+#slot-picker .garden-wordmark { text-align:start; font-size:clamp(2.6rem,4.4vw,4.6rem); max-width:540px; }
+#slot-picker .slot-paper { background:#fffaf0f5; border:1px solid #c7b797; border-radius:18px; padding:24px; box-shadow:0 20px 65px #1e2d2240; }
+#slot-picker .slot-sub { font:400 1rem/1.65 var(--font-ui); color:#46513c; }
+#slot-picker .slot { background:#f1eadb; border-radius:12px; }
+.level-card { gap:10px; padding:10px 14px; background:#fffaf0f2; border:1px solid #c5b799; border-radius:14px; box-shadow:var(--drop-soft); }
+.level-star { width:58px; height:58px; margin:0; border-radius:12px; background:#53633f; color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.level-star .star-svg { display:none; }
+.level-star::before { content:'LEVEL'; font:700 9px/1.1 var(--font-ui); letter-spacing:.12em; }
+html[dir=rtl] .level-star::before { content:'المستوى'; letter-spacing:0; }
+.level-star .level-num { position:static; padding:0; font:700 1.7rem/1.2 var(--font-ui); color:white; text-shadow:none; }
+.level-body { padding:0; background:none; box-shadow:none; gap:6px; min-width:0; }
+.level-body .xp { width:210px; height:22px; background:#d4dcc5; border:1px solid #879971; border-radius:6px; box-shadow:none; }
+.xp .fill { background:#9aaf79; border-radius:4px; }
+.level-body .xp-text { font:700 .8rem/20px var(--font-ui); color:#24351d; text-shadow:none; }
+.level-progress-label { font:600 .7rem/1.4 var(--font-ui); color:#566046; }
+html[dir=rtl] { --font-display: Tahoma, 'Segoe UI', sans-serif; --font-ui: Tahoma, 'Segoe UI', sans-serif; }
+html[dir=rtl] .garden-letter { font-family:var(--font-ui); }
+html[dir=rtl] :is(input,textarea,.panel,.paper,.players .farmer) { text-align:start; }
+html[dir=rtl] .garden-eyebrow { letter-spacing:0; }
+html[dir=rtl] .players .tag { margin-left:0; margin-right:-12px; padding:0 26px 1px 16px; border-radius:var(--r-pill) 0 0 var(--r-pill); }
+html[dir=rtl] .players .who,html[dir=rtl] .players .title { line-height:1.5; height:auto; }
+html[dir=rtl] :is(.num,.xp-text,input[type=url]) { unicode-bidi:isolate; }
+@media(min-width:961px) {
+  html[dir=rtl] .hud-tl { left:auto; right:var(--safe); }
+  html[dir=rtl] .hud-tr { right:auto; left:var(--safe); }
+  html[dir=rtl] .tracker { left:auto; right:var(--safe); }
+}
+@media(max-width:600px) {
+  #slot-picker .slot-card { margin:auto; }
+  #slot-picker .garden-wordmark { font-size:2.5rem; }
+  #slot-picker .slot-paper { padding:16px; }
+  .level-card { gap:6px; padding:6px; }
+  .level-star { width:42px; height:48px; margin:0; }
+  .level-star .level-num { font-size:1.35rem; }
+  .level-body { padding:0; }
+  .level-body .xp { width:110px; height:19px; }
+  .level-body .xp-text { line-height:17px; }
+  .farm-name { max-width:110px; font-size:.75rem; }
+  .garden-letter-button { bottom:180px; inset-inline-start:10px; padding:9px 12px; font-size:.8rem; }
+  .garden-story-head { padding:18px; }
+  .garden-story h2 { font-size:1.5rem; }
+  .garden-story-body { grid-template-columns:1fr; }
+  .garden-chapters { flex-direction:row; overflow:auto; border-inline-end:0; padding:10px; border-bottom:1px solid #d8ccb3; }
+  .garden-chapters button { min-width:130px; font-size:.8rem; }
+  .garden-letter { padding:20px; }
+}
+
+.ld-hero,.gate-art { background-image:url('../assets/art/grandmas-garden-intro.png'); }

@@ -1,0 +1,80 @@
+// Every catalog area of the game, one English module (the source, loaded with the page) and one Bulgarian module
+// (loaded only when Bulgarian is chosen) per area. One area = one lane's files, so two lanes never edit the same catalog
+// (docs/agent-notes/i18n-core.md "Areas"). Lane A owns this list; every lane's areas are already in it: a lane fills
+// its own en/<area>.js and bg/<area>.js and never needs to touch this file. Literal import() lines on purpose: the
+// server versions every module it can find (server/static.js), and finds only literal specifiers.
+import core from './en/core.js';
+import shell from './en/shell.js';
+import hud from './en/hud.js';
+import toolbar from './en/toolbar.js';
+import toasts from './en/toasts.js';
+import moments from './en/moments.js';
+import settings from './en/settings.js';
+import social from './en/social.js';
+import game from './en/game.js';
+import multi from './en/multi.js';
+import league from './en/league.js';
+import weekly from './en/weekly.js';
+import feed from './en/feed.js';
+import goals from './en/goals.js';
+import market from './en/market.js';
+import farm from './en/farm.js';
+import collect from './en/collect.js';
+import home from './en/home.js';
+import keep from './en/keep.js';
+import privacy from './en/privacy.js';
+import front from './en/front.js';
+import dock from './en/dock.js';
+import cheer from './en/cheer.js';
+import feat from './en/feat.js';
+import boot from './en/boot.js';
+
+/** [area, English catalog, Bulgarian loader] in load order. */
+export const AREAS = [
+  // lane A: core and shell
+  ['core', core, () => import('./ar/core.js')],
+  ['shell', shell, () => import('./ar/shell.js')],
+  ['hud', hud, () => import('./ar/hud.js')],
+  ['toolbar', toolbar, () => import('./ar/toolbar.js')],
+  ['toasts', toasts, () => import('./ar/toasts.js')],
+  ['moments', moments, () => import('./ar/moments.js')],
+  ['settings', settings, () => import('./ar/settings.js')],
+  ['social', social, () => import('./ar/social.js')],
+  ['game', game, () => import('./ar/game.js')],
+  ['multi', multi, () => import('./ar/multi.js')],
+  // lane B: league and weekly panels (the content names table is i18n/bg/names.js)
+  ['league', league, () => import('./ar/league.js')],
+  ['weekly', weekly, () => import('./ar/weekly.js')],
+  // lane C: feed, Journal, goals and quests
+  ['feed', feed, () => import('./ar/feed.js')],
+  ['goals', goals, () => import('./ar/goals.js')],
+  // lane D: economy, collect and home panels
+  ['market', market, () => import('./ar/market.js')],
+  ['farm', farm, () => import('./ar/farm.js')],
+  ['collect', collect, () => import('./ar/collect.js')],
+  ['home', home, () => import('./ar/home.js')],
+  // multi-farm hosting: the keys (a lost device's way back), privacy, and the landing page's words (also the game's
+  // ideas card and star card). 'keep' and 'front' are also registered on their own (i18n/keep.js, i18n/front.js) by
+  // the modules the landing page shares: register() keeps the first.
+  ['keep', keep, () => import('./ar/keep.js')],
+  ['privacy', privacy, () => import('./ar/privacy.js')],
+  ['front', front, () => import('./ar/front.js')],
+  // release 1.0 (docs/agent-briefs/release-scope.md §3 step 0): one new area per lane, so no two lanes share a
+  // catalog. dock: ui-shell; cheer: life-feel; feat: features; boot: infra (harvey keeps 'harness', infra 'front').
+  ['dock', dock, () => import('./ar/dock.js')],
+  ['cheer', cheer, () => import('./ar/cheer.js')],
+  ['feat', feat, () => import('./ar/feat.js')],
+  ['boot', boot, () => import('./ar/boot.js')],
+];
+
+/**
+ * Areas registered on demand by their own entry, not with the page (the tests check them like the others):
+ * [area, () => import(en), () => import(bg)]. 'harness': the in-game helper (i18n/harness.js, loaded by
+ * ui/harness/boot.js only when the farm's server offers the helper).
+ */
+export const LAZY_AREAS = [
+  ['harness', () => import('./en/harness.js'), () => import('./ar/harness.js')],
+];
+
+/** Every area with its English catalog loaded: [area, en, () => import(bg)] (tests and tools). */
+export const allAreas = async () => [...AREAS, ...await Promise.all(LAZY_AREAS.map(async ([a, en, bg]) => [a, (await en()).default, bg]))];
