@@ -74,7 +74,7 @@ import { fromPack } from './net/packs.js';
 import { pending as modelsPending } from './render/assets.js';
 import { dayPhase } from './game/daycycle.js';
 
-const DEFAULTS = Object.freeze({ master: 0.8, music: 0.35, ambience: 0.5, sfx: 0.7, ui: 0.6 });
+const DEFAULTS = Object.freeze({ master: 0.8, music: 0, ambience: 0.5, sfx: 0.7, ui: 0.6 });
 const STORE_KEY = 'glg.audio';
 const MAX_VOICES = 28;
 const MIN_GAP_S = 0.028;                        // the same sound twice within this gap is skipped (drag storms)
@@ -1013,10 +1013,8 @@ function ambienceTick() {
  *  "no long task over 50 ms from the music scheduler, at CPU x4 on a phone" is measured, not guessed. */
 const PROF = { ms: 0, max: 0, n: 0, since: typeof performance !== 'undefined' ? performance.now() : 0 };
 function tick() {
-  const look = document.hidden ? 1.6 : 0.25;
   const t0 = performance.now();
   try {
-    musicTick(look);
     ambienceTick();
   } catch (err) {
     console.warn('audio tick failed', err);
@@ -1120,7 +1118,7 @@ export const audio = {
     if (typeof now === 'function') S.now = now;
     if (dayMode) S.dayMode = dayMode;
     S.initAt = performance.now();
-    S.settings = { ...DEFAULTS, muted: false, ...load() };
+    S.settings = { ...DEFAULTS, muted: false, ...load(), music: 0 };
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
@@ -1133,10 +1131,8 @@ export const audio = {
     // iOS 16.4+: a playing media element would switch the page to the "playback" audio session (louder than the ring /
     // silent switch, and other apps' audio stops); 'ambient' keeps the game mixing in like its Web Audio always did
     try { if (navigator.audioSession && 'type' in navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* older Safari */ }
-    // the music decks exist before the first gesture's unlock() runs (main.js calls it right after init), so that very
-    // gesture can bless them for iOS
+    // Keep scene metadata for sound effects; background music has no decks or scheduler.
     S.dir = newDirector();
-    makeDecks();
     const unlock = () => audio.unlock();
     // touchend / pointerup / click: the gestures iOS Safari accepts for starting audio (UNLOCK_EVENTS)
     for (const ev of UNLOCK_EVENTS) window.addEventListener(ev, unlock, { capture: true, passive: true });
@@ -1159,14 +1155,6 @@ export const audio = {
     const v = document.querySelector('meta[name="hh-build"]')?.content;
     const q = v ? `?v=${encodeURIComponent(v)}` : '';
     S.q = q;
-    // the director runs from now on (it needs no samples): the track list loads next to the samples, not after them
-    loadTracks(q);
-    S.dirTimer = setInterval(() => {
-      const t0 = performance.now();
-      try { directorTick(); } catch (err) { console.warn('audio: music director failed', err); }
-      const dt = performance.now() - t0;
-      PROF.ms += dt; PROF.n++; if (dt > PROF.max) PROF.max = dt;
-    }, 250);
     try {
       S.manifest = await retrying(async () => {
         const res = await fetch(assetUrl(`/assets/audio/manifest.json${q}`));
@@ -1209,7 +1197,7 @@ export const audio = {
     } catch (err) {
       console.warn('audio: manifest did not load; the game stays silent', err);
     }
-    // Music starts a few seconds after the first gesture (unlock), quietly; nothing nags.
+    // Schedule environmental ambience after the samples load.
     S.timer = setInterval(tick, 60);
   },
 
@@ -1360,7 +1348,7 @@ export const audio = {
   setDayMode(mode) { if (['cycle', 'day', 'real'].includes(mode)) S.dayMode = mode; },
 
   setVolume(channel, v) {
-    if (!(channel in DEFAULTS)) return;
+    if (!(channel in DEFAULTS) || channel === 'music') return;
     S.settings[channel] = clamp(Number(v) || 0, 0, 1);
     save(S.settings);
     applyVolumes();
@@ -1369,41 +1357,8 @@ export const audio = {
   setMuted(m) { S.settings.muted = Boolean(m); save(S.settings); applyVolumes(); },
   get muted() { return S.settings.muted; },
 
-  /**
-   * Dev/test: pin the music and start the next piece now (the rest between pieces is skipped).
-   *   force('day' | 'evening' | 'night' | 'rain' | 'fair' | 'title')   a track from that scene's pool ('golden' = 'evening')
-   *   force('<track id>')                                               that track now, then its scene's pool
-   *   force(v, { generative: true } | { trace: true } | { ahead: s })   the generative engine with variant 'day' |
-   *                                                                     'night' | 'golden' | 'fair' (a scene maps to one)
-   *   force(null)                                                       follow the scene again, with a fresh pick now
-   */
-  force(variant = null, { trace = false, ahead = 0, generative = false } = {}) {
-    const D = S.dir;
-    const track = D?.list.find((t) => t.id === variant) ?? null;
-    const scene = track ? track.moods.find((x) => MUSIC_CONTEXTS.includes(x)) : variant === 'golden' ? 'evening' : variant;
-    const gen = Boolean(trace || ahead > 0 || generative);
-    S.forced = VARIANTS[variant] ? variant : GEN_VARIANT[scene] ?? null;
-    S.trace = trace ? [] : null;
-    S.traceT0 = S.ctx ? S.ctx.currentTime : 0;
-    if (D) {
-      D.forceGen = gen;
-      D.pin = MUSIC_CONTEXTS.includes(scene) ? scene : null;
-      D.pinTrack = track ? track.id : null;
-    }
-    if (!S.music || !S.ctx) return;
-    S.music.piece = null;                       // the generative piece stops here (the notes already scheduled ring out)
-    S.music.armed = false;
-    if (D && D.mode === 'tracks' && !gen) {
-      D.want = wantedContext();
-      D.wantAt = S.ctx.currentTime;
-      D.urgent = false;
-      startNext(D.want, D.active ? 1.5 : 0.05);
-      return;
-    }
-    if (D?.active) releaseDeck(D.active, 0.3);
-    armGenerative(0.1);
-    if (ahead > 0) musicTick(ahead);            // tests: schedule a whole piece at once and read it from trace()
-  },
+  /** Retained for developer-tool compatibility; background music is removed. */
+  force() {},
 
   /**
    * Dev/test: record `seconds` of the master output (after the compressor) as 16 kHz mono 16-bit PCM, base64.

@@ -372,39 +372,15 @@ export function mountIdeas(app, hh, { sameOrigin = (_q, _r, next) => next() } = 
   // the limits key on a salted hash of the address, kept in memory only: nothing on disk can be traced to a sender
   const salt = crypto.randomBytes(32);
   const keyOf = (req) => crypto.createHmac('sha256', salt).update(clientIp(req, mc.trustProxy)).digest('base64url').slice(0, 22);
-  const perAddress = new WindowLimiter([[HOUR, 5], [DAY, 20]], wall);
   const perAddressPrivacy = new WindowLimiter([[HOUR, 5], [DAY, 20]], wall);
   const fails = new FailWindow(15 * 60_000, 10, wall);
-  hh.limiters?.push(perAddress, perAddressPrivacy, fails);
+  hh.limiters?.push(perAddressPrivacy, fails);
   // retention: the registry's hourly sweep (and the boot sweep) deletes what is older than a year
   reg?.sweepers?.push(async (now) => {
     const ideas = await box.expire(now - KEEP_MS);
     const asked = await requests.expire(now - KEEP_MS);
     if (ideas || asked) log.info('ideas and privacy requests older than 365 days were deleted', { ideas, requests: asked });
     return { ideas, requests: asked };
-  });
-
-  app.post('/api/ideas', sameOrigin, express.json({ limit: '4kb' }), async (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    const c = checkIdea(req.body);
-    if (!c.ok) return res.status(400).json({ error: 'BAD_ARGS', field: c.field });
-    if (box.recent(DAY) >= ic.perDay) return res.status(503).json({ error: 'FULL' });
-    const r = perAddress.take(keyOf(req));
-    if (!r.ok) {
-      const s = Math.ceil(r.retryAfterMs / 1000);
-      return res.set('Retry-After', String(s)).status(429).json({ error: 'RATE', retryAfter: s });
-    }
-    // a filled honeypot: answered like a success, so a bot learns nothing, and dropped
-    if (c.trap) return res.status(201).json({ ok: true, id: box.newId() });
-    const idea = { ...c.idea, farm: c.idea.farm && reg.has(c.idea.farm) ? c.idea.farm : null,
-      lang: c.idea.lang ?? headerLang(req.headers['accept-language']), ua: uaFamily(req.headers['user-agent']) };
-    try {
-      const row = await box.add(idea);
-      return res.status(201).json({ ok: true, id: row.id });
-    } catch (err) {
-      log.error('saving an idea failed', { err: err && err.code ? err.code : String(err && err.message) });
-      return res.status(500).json({ error: 'INTERNAL' });
-    }
   });
 
   app.post('/api/privacy', sameOrigin, express.json({ limit: '8kb' }), async (req, res) => {

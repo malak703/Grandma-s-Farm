@@ -307,9 +307,15 @@ export function createController({
   let ghostShown = false;
   const held = new Set();        // pan keys held
   // GDD §7.3 settings: edge scroll; the mobile wave's vibration pulses and screen wake lock (both on by default)
-  // wave 4 (wish H): rotateDrag, a right-drag turns and tilts the view instead of panning (off: as always)
-  const options = { edgeScroll: false, haptics: true, keepAwake: true, rotateDrag: false, ...(local.get('glg.input') || {}) };
+  // Right-drag turns and tilts; Shift + right-drag and middle-drag pan.
+  const options = { edgeScroll: false, haptics: true, keepAwake: true, rotateDrag: true, ...(local.get('glg.input') || {}) };
   if (Object.hasOwn(options, 'rightDrag')) { options.rotateDrag = options.rightDrag === 'rotate'; delete options.rightDrag; }
+  // Apply the new control once to existing browsers; later preferences remain remembered.
+  if (options.cameraDragVersion !== 1) {
+    options.rotateDrag = true;
+    options.cameraDragVersion = 1;
+    local.set('glg.input', options);
+  }
   options.rotateDrag = options.rotateDrag === true;
   let edge = null;               // the pointer near a canvas edge: { x: -1|0|1, z: -1|0|1, k: 0..1 } (edge scroll)
   const lat = [];                // latency samples (ms)

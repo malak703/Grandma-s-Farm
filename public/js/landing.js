@@ -4,8 +4,8 @@
 // Open GitHub; the farms this device has opened; the "we are full" and rate-limit states; the home-screen app's start
 // (launched from the home screen at / it goes straight on to the newest farm). Behind the small links: "Already have a
 // farm?" (paste your personal link or scan its QR code, ui/link-open.js; on the page itself, before the actions, in a
-// home-screen app that knows no farm yet: its storage is apart from the browser's on iOS), "Suggest an idea" (the
-// ideas form, front/ideas.js) and the screenshots (front/gallery.js), each in a sheet.
+// home-screen app that knows no farm yet: its storage is apart from the browser's on iOS) and the screenshots
+// (front/gallery.js), each in a sheet.
 // The first view is the page, css/landing.css, one font, the logo and the orb's still. After the first paint: the
 // orbiting farm video (never under reduced motion or Save-Data), the star count, and the sheets' code and styles.
 // Words: the 'front' catalog area (i18n/front.js; the title and description are 'multi.ld.*'), English or Bulgarian, with
@@ -185,22 +185,6 @@ function buildBack() {
   return backReady;
 }
 
-let ideasReady = null;
-let ideas = null;              // the ideas form (built again in a new language from its draft)
-let ideaFormOf = null;
-function paintIdeas() {
-  ideas = ideaFormOf({ prefix: 'ld-idea', draft: ideas?.draft() ?? null });
-  $('ld-idea-form').replaceChildren(ideas.el);
-}
-/** "Suggest an idea": the ideas form, built once. */
-function buildIdeas() {
-  ideasReady ??= Promise.all([import('./front/ideas.js'), sheetStyles(), stylesheet(assetUrl('/css/ideas.css'))]).then(([{ ideaForm }]) => {
-    ideaFormOf = ideaForm;
-    paintIdeas();
-  }).catch((err) => { ideasReady = null; throw err; });
-  return ideasReady;
-}
-
 const SHOTS = [['1-farm', 'front.shot.farm'], ['2-together', 'front.shot.together'], ['3-animals', 'front.shot.animals'],
   ['4-bakery', 'front.shot.bakery'], ['5-phone', 'front.shot.phone']];
 let gallery = null;
@@ -300,13 +284,11 @@ async function boot() {
     relabel();
     // the sheets built so far say it again (what was typed stays); the screenshots re-say themselves (front/gallery.js)
     if (waysBackOf) loaded().then(paintBack);
-    if (ideaFormOf) paintIdeas();
   });
   $('ld-storage').hidden = Boolean(st) && storageWorks();
   $('ld-start').addEventListener('click', start);
 
   const openBack = wireSheet($('ld-sheet-back'));
-  const openIdeas = wireSheet($('ld-sheet-ideas'));
   // a home-screen app that knows no farm: opening yours here comes first, on the page, before the actions
   const inline = standalone && !newest;
   if (inline) {
@@ -319,10 +301,6 @@ async function boot() {
     if (inline) { $('ld-back').scrollIntoView?.({ block: 'center' }); $('ld-back').querySelector('input')?.focus(); return; }
     openBack(e.currentTarget);
     buildBack().then(() => $('ld-back').querySelector('input')?.focus()).catch((err) => console.error('landing: the way back failed to load', err));
-  });
-  $('ld-ideas-open').addEventListener('click', (e) => {
-    openIdeas(e.currentTarget);
-    buildIdeas().catch((err) => console.error('landing: the ideas form failed to load', err));
   });
   $('ld-shots-open').addEventListener('click', (e) => { openShots(e.currentTarget).catch((err) => console.error('landing: the screenshots failed to load', err)); });
 
