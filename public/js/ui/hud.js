@@ -459,7 +459,6 @@ export function createHud(S) {
     // multi-farm mode only (ui/invite.js): a one-time link for the second farmer
     S.invite ? menuBtn('letter', 'multi.invite.title', null, () => S.invite.open(), { id: 'hud-invite' }) : null,
     soundBtn);
-  if (S.ideas) menu.insertBefore(S.ideas.menuItem(closeMenu), soundBtn);
   const moreBtn = edgeBtn('gear', 'hud.edge.more', null, () => (menu.hidden ? openMenu() : closeMenu()),
     { id: 'hud-more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'hud-gear-menu' });
   function relabelEdge() {

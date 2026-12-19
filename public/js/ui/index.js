@@ -96,7 +96,6 @@ import { createSocial } from './social.js';
 import { createFeed } from './feed.js';
 import { createRecap } from './recap.js';
 import { createNaming } from './naming.js';
-import { createIdeasUi } from './ideas.js';
 import { createTutorial } from './tutorial.js';
 import { createStarNudge } from './star-nudge.js';
 import { createTracker } from './tracker.js';
@@ -898,7 +897,6 @@ export const ui = {
     // multi-farm mode only (null otherwise): "Keep your farm safe", the Farmers' new keys (ui/keep.js)
     ctx.keep = createKeepUi(ctx);
     // "Suggest an idea" (every mode; a self-hosted farm's entry opens GitHub) and the GitHub star card (multi only)
-    ctx.ideas = createIdeasUi(ctx);
     // Settings > Farm's Privacy section (every mode) and "Delete this farm now" (multi only): ui/privacy.js
     ctx.privacy = createPrivacyUi(ctx);
     const hud = createHud(ctx);

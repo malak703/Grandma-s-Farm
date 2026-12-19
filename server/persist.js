@@ -222,12 +222,12 @@ export class Persist {
       const n = fs.writeSync(this.fd, buf);
       if (n !== buf.length) throw Object.assign(new Error(`short journal write (${n} of ${buf.length} bytes)`), { code: 'ESHORT' });
     } catch (err) {
-      try { fs.ftruncateSync(this.fd, size); } catch { /* the disk is in trouble; the error below says so */ }
-      // Windows can leave the descriptor's write position beyond the truncated end.
-      // Reopen on the next append so a retry cannot insert zero bytes into the journal.
+      // Windows append-only descriptors may not permit truncation. Close first,
+      // then truncate through a fresh handle and reopen for the next append.
       const failedFd = this.fd;
       this.fd = null;
       try { fs.closeSync(failedFd); } catch { /* preserve the original write error */ }
+      try { fs.truncateSync(this.p(JOURNAL), size); } catch { /* the disk is in trouble; the error below says so */ }
       throw err;
     }
     this.unsynced = true;

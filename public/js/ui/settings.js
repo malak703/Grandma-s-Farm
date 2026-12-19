@@ -1,7 +1,6 @@
 // Settings (GDD §7.5, §6.1 "camera, settings ... personal (localStorage)"): graphics tier, day cycle, motion, UI
-// scale, volumes per channel + mute, colour-blind safe, captions, edge scroll, keybind list, and the Credits tab (the
-// music's artists and licences, read from public/assets/audio/music/tracks.json: the same list the music director in
-// audio.js plays from, so the credits cannot disagree with what plays). Per browser, never game state. Registered as
+// scale, volumes per channel + mute, colour-blind safe, captions, edge scroll, keybind list, and sound credits.
+// Per browser, never game state. Registered as
 // the 'settings' panel (size 'wide', key ','). ui-shell lane.
 //
 //   ui.settings.get() -> Settings          a frozen copy (edgeScroll is the controller's live option)
@@ -13,7 +12,6 @@
 // setDayCycle, audio.setDayMode, controller.setOption('edgeScroll'). Volumes and mute belong to client-core's
 // audio.js (it persists them in 'glg.audio'): the Sound section reads audio.volumes() and writes
 // audio.setVolume(channel, 0..1) / audio.setMuted(bool); `volume` here is only the fallback before audio exists.
-import { assetUrl } from '../net/asset-base.js';
 import { h, kv } from './dom.js';
 import { LAYOUT_Q } from './layout.js';
 import { farmName } from '../../../shared/brand.js';
@@ -31,12 +29,12 @@ export const DEFAULTS = Object.freeze({
   uiScale: 100,               // 80..140 %: the player's choice, used only when uiScaleSet
   uiScaleSet: false,          // false: the size follows the window (uiScaleAuto)
   muted: false,
-  volume: Object.freeze({ master: 80, music: 35, sfx: 70, ambience: 50, ui: 60 }),
+  volume: Object.freeze({ master: 80, music: 0, sfx: 70, ambience: 50, ui: 60 }),
   cbSafe: false,
   captions: true,
   edgeScroll: false,
   keyHints: true,
-  rightDrag: 'pan',           // 'pan' | 'rotate' (wave 4, wish H): the controller's own option wins when it has one
+  rightDrag: 'rotate',        // 'pan' | 'rotate': the controller's own option wins when it has one
   showHarvey: true,           // Settings › Harvey: false hides his button and pill here (owner 2026-10-19)
 });
 
@@ -131,24 +129,9 @@ const KEY_LABELS = live({ photo: 'game.key.photo' });
 /** Where each track plays (tracks.json `moods`), for the Credits tab. */
 export const MOOD_LABELS = live({ title: 'settings.mood.title', day: 'settings.mood.day', evening: 'settings.mood.evening',
   night: 'settings.mood.night', rain: 'settings.mood.rain', fair: 'settings.mood.fair' });
-/** The plain-language licence names the Credits tab shows. */
-const LICENCE_NAMES = live({ CC0: 'settings.licence.CC0' });
 
 /** "Day · Evening and Golden Hour" for a track's moods. Pure (tests). */
 export const moodText = (moods) => (Array.isArray(moods) ? moods : []).map((m) => MOOD_LABELS[m]).filter(Boolean).join(' · ');
-
-let musicList = null;
-/** tracks.json, fetched once per page (a failed fetch is tried again the next time the tab opens). */
-function loadMusicList() {
-  if (!musicList) {
-    const v = globalThis.document?.querySelector?.('meta[name="hh-build"]')?.content;
-    musicList = fetch(assetUrl(`/assets/audio/music/tracks.json${v ? `?v=${encodeURIComponent(v)}` : ''}`))
-      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then((j) => (Array.isArray(j?.tracks) ? j.tracks : []))
-      .catch((err) => { musicList = null; throw err; });
-  }
-  return musicList;
-}
 
 export function createSettings(S) {
   /** The controller's live (rebindable) keymap when it has one, else the GDD defaults. */
@@ -338,31 +321,9 @@ export function createSettings(S) {
     return rows;
   }
 
-  /** The Credits tab: every music track with its artist, where it plays and its licence (linked to its source page). */
+  /** Sound effect credits. */
   function creditRows() {
-    const status = h('p.help.credits-status', { role: 'status' }, t('settings.credits.loading'));
-    const list = h('ul.credits-list', { 'aria-label': t('settings.credits.tracks') });
-    const fill = (tracks) => {
-      let now = null;
-      try { now = audioOf()?.info?.().music?.track ?? null; } catch { now = null; }
-      status.remove();
-      list.replaceChildren(...tracks.map((tr) => h('li.credit', { dataset: { track: tr.id }, class: tr.id === now ? 'is-playing' : null },
-        h('span.credit-title', tr.title),
-        h('span.credit-by', t('settings.credits.by', { artist: tr.artist })),
-        h('span.credit-meta', moodText(tr.moods)),
-        h('span.credit-meta',
-          h('a.credit-link', { href: tr.url, target: '_blank', rel: 'noopener noreferrer' }, LICENCE_NAMES[tr.licence] ?? tr.licence),
-          tr.id === now ? h('span.credit-now', t('settings.credits.now')) : null))));
-    };
-    loadMusicList().then(fill, (err) => {
-      console.warn('settings: the music list did not load', err);
-      status.textContent = t('settings.credits.failed');
-    });
     return [
-      h('h3', t('settings.credits.music')),
-      h('p.credits-lead', t('settings.credits.musicLead')),
-      status,
-      list,
       h('h3', t('settings.credits.sounds')),
       h('p.credits-lead', t('settings.credits.soundsLead')),
     ];
@@ -403,7 +364,6 @@ export function createSettings(S) {
           h('h3', t('settings.sound')),
           toggle(t('settings.mute'), 'muted'),
           slider(t('settings.vol.master'), () => volOf('master'), (v) => setVol('master', v), { id: 'master' }),
-          slider(t('settings.vol.music'), () => volOf('music'), (v) => setVol('music', v), { id: 'music' }),
           slider(t('settings.vol.sfx'), () => volOf('sfx'), (v) => setVol('sfx', v), { id: 'effects' }),
           slider(t('settings.vol.ambience'), () => volOf('ambience'), (v) => setVol('ambience', v), { id: 'birds-and-crickets' }),
           slider(t('settings.vol.ui'), () => volOf('ui'), (v) => setVol('ui', v), { id: 'buttons' }),
@@ -456,7 +416,6 @@ export function createSettings(S) {
             h('button.btn.btn--paper.btn--small', { type: 'button', on: { click: () => S.ui.switchFarmer?.() } }, t('settings.farm.switch'))),
           h('span.help', t('settings.farm.switchHelp')))]),
         );
-        if (S.ideas) grid.append(...S.ideas.settingsRows(ctx));
         // the privacy note, and (multi-farm mode) "Delete this farm now": ui/privacy.js
         if (S.privacy) grid.append(...S.privacy.settingsRows(ctx));
       }

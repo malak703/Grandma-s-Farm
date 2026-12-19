@@ -73,7 +73,7 @@ test('the tilt keys are in the keymap (Settings lists them)', () => {
 beforeEach(() => { globalThis.window = eventTarget(); });
 
 async function setup({ orbit = true, saved = null } = {}) {
-  const box = new Map(saved ? [['hh.input', JSON.stringify(saved)]] : []);
+  const box = new Map(saved ? [['glg.input', JSON.stringify(saved)]] : []);
   globalThis.localStorage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) };
   const h = coopHarness();
   const store = h.a.store;
@@ -107,21 +107,11 @@ async function setup({ orbit = true, saved = null } = {}) {
   return { c, calls, box, mouse, finger, key, frame: () => { for (const fn of frames) fn(0.016, 0); } };
 }
 
-test('right-drag pans by default; "Rotate camera" turns and tilts instead (remembered per device); Shift or middle still pan', async () => {
+test('right-drag turns and tilts by default; pan mode is optional and remembered; Shift or middle still pan', async () => {
   const s = await setup();
-  assert.equal(s.c.options.rotateDrag, false);
-  assert.equal(s.c.options.rightDrag, 'pan');
-  s.mouse('pointerdown', 200, 200);
-  s.mouse('pointermove', 260, 200);
-  s.mouse('pointermove', 300, 230);
-  s.frame();
-  s.mouse('pointerup', 300, 230);
-  assert.ok(s.calls.pan.length > 0 && s.calls.orbit.length === 0, 'pan mode: a pan');
-
-  assert.equal(s.c.setOption('rightDrag', 'rotate'), true);
   assert.equal(s.c.options.rotateDrag, true);
-  assert.equal(JSON.parse(s.box.get('hh.input')).rotateDrag, true, 'remembered in hh.input');
-  s.calls.pan.length = 0;
+  assert.equal(s.c.options.rightDrag, 'rotate');
+  assert.equal(JSON.parse(s.box.get('glg.input')).rotateDrag, true);
   s.mouse('pointerdown', 200, 200);
   s.mouse('pointermove', 240, 200);                   // past the click slop: a turn
   s.mouse('pointermove', 280, 260);
@@ -153,6 +143,16 @@ test('right-drag pans by default; "Rotate camera" turns and tilts instead (remem
   assert.equal(t.c.options.rightDrag, 'rotate');
   t.c.setOption('rotateDrag', false);
   assert.equal(t.c.options.rightDrag, 'pan');
+  const reloaded = await setup({ saved: JSON.parse(t.box.get('glg.input')) });
+  assert.equal(reloaded.c.options.rightDrag, 'pan');
+  reloaded.mouse('pointerdown', 200, 200);
+  reloaded.mouse('pointermove', 260, 200);
+  reloaded.frame();
+  reloaded.mouse('pointerup', 260, 200);
+  assert.ok(reloaded.calls.pan.length > 0 && reloaded.calls.orbit.length === 0);
+  const migrated = await setup({ saved: { rotateDrag: false, haptics: false } });
+  assert.equal(migrated.c.options.rightDrag, 'rotate');
+  assert.equal(migrated.c.options.haptics, false);
 });
 
 test('a right click still cancels a placement in rotate mode; a view without orbit turns in quarters', async () => {

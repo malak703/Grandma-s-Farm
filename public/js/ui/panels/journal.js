@@ -28,8 +28,8 @@ const lazy = (f) => ({ type: () => f().type, args: () => f().args });
 
 /** The Journal's tabs; each label reads the language at access time (a getter: never spread these). */
 export const JOURNAL_TABS = Object.freeze([
-  ['story', 'mailbox'], ['week', 'cozy_winter_gift'], ['ribbons', 'show_ribbon'], ['album', 'recipe_cards_display'],
-  ['mastery', 'mastery_sign'], ['stats', 'hearts'], ['memory', 'memory_frame'], ['ledger', 'coins'], ['activity', 'order_board'],
+  ['story', 'mailbox'], ['week', 'cozy_winter_gift'], ['album', 'recipe_cards_display'],
+  ['mastery', 'mastery_sign'], ['memory', 'memory_frame'], ['ledger', 'coins'], ['activity', 'order_board'],
 ].map(([id, ic]) => Object.freeze({ id, get label() { return t(`goals.j.tab.${id}`); }, icon: ic })));
 
 export const journalPanel = {
@@ -80,6 +80,7 @@ function focusLetter(root, ctx) {
  * line was written. Letters, This week, ribbons and stats are there from the start.
  */
 export function journalTabLive(state, id) {
+  if (!JOURNAL_TABS.some((tab) => tab.id === id)) return false;
   if (!state) return true;
   switch (id) {
     case 'album': return liveSets().length > 0 && albumUnlocked(state);
@@ -101,7 +102,7 @@ const selfSpoken = (row) => Boolean(m1bFeedText(row)?.sys) || (row?.k === 'crate
   // a surprise that went to a shelf names giver and recipient itself ("Ana's surprise went to your shelf", QA r1 P-01)
   || (row?.k === 'surprise' && row.what === 'shelved');
 
-const TABS = { story: storyTab, week: weekTab, ribbons: ribbonsTab, album: albumTab, mastery: masteryTab, stats: statsTab, memory: memoryTab,
+const TABS = { story: storyTab, week: weekTab, album: albumTab, mastery: masteryTab, memory: memoryTab,
   ledger: ledgerTab, activity: activityTab };
 /** "This week" opens with its first system (the Daily Gift, Farm Weeks and the Almanac at L3). */
 const WEEK_UNLOCK = Math.min(DAILY_GIFT.unlock, FARM_WEEKS.unlock, ALMANAC.unlock, COUPLE_CHALLENGE.unlock);
